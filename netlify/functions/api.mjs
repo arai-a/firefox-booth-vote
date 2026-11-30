@@ -21,7 +21,7 @@ export const config = { path: "/api/*" };
 const MAX_PICKS = 3;
 // Routes listed here can be READ without the staff PIN (GET only). Empty = everything backstage needs the PIN.
 // Anything that changes or deletes data (approve, dismiss, delete, kits, uploads, reset) still needs the staff PIN.
-const OPEN_READS = new Set([]);
+const OPEN_READS = new Set(["/writeins", "/feedback", "/export.csv", "/admin/votes"]);
 const POINTS = [3, 2, 1]; // 1st choice = 3 points, 2nd = 2, 3rd = 1
 const ID_RE = /^[0-9a-f]{12}$/;
 const featureIds = new Set(cfg.features.map((f) => f.id));
