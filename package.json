@@ -1,0 +1,14 @@
+{
+  "name": "firefox-booth-vote",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  },
+  "scripts": {
+    "dev": "netlify dev --offline",
+    "strings:export": "node scripts/strings.mjs export ja",
+    "strings:import": "node scripts/strings.mjs import ja",
+    "strings:check": "node scripts/strings.mjs check ja"
+  }
+}

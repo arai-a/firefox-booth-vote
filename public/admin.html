@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Booth backstage</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+  main { max-width: 880px; margin: 0 auto; padding: 22px 16px 70px; }
+  h1 { font-size: clamp(44px, 10vw, 64px); } h2 { font-size: 30px; margin: 34px 0 6px; color: var(--purple); }
+  .note { color: var(--ink-soft); margin: 4px 0 12px; }
+  .stats { display: flex; gap: 12px; margin: 18px 0; flex-wrap: wrap; }
+  .stat { background: var(--cream); border-radius: 18px; padding: 12px 20px; font-weight: 600; }
+  .stat.p { background: var(--purple-tint); } .stat.p b { color: var(--purple); }
+  .stat b { font-family: var(--head); font-size: 50px; display: block; line-height: 1; color: var(--purple); }
+  .btn { border: 0; border-radius: 999px; padding: 12px 22px; font-weight: 700; background: var(--purple); color: #fff; text-decoration: none; display: inline-block; font-size: 16px; }
+  .btn.ghost { background: #fff; color: var(--purple); border: 2px solid var(--line); }
+  .btn.danger { background: #fff; color: #c4251a; border: 2px solid #f0c9c5; }
+  .tools { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  /* write-ins */
+  .wi { display: flex; align-items: center; gap: 12px; border: 2px solid var(--line); border-radius: 16px; padding: 12px 16px; margin: 8px 0; flex-wrap: wrap; }
+  .wi.pending { border-color: var(--purple); background: var(--pink); }
+  .wi.on { border-color: #bfe6cf; background: #f1fbf5; }
+  .wi .t { flex: 1; min-width: 160px; font-weight: 700; font-size: 20px; }
+  .wi em { color: var(--ink-soft); font-style: normal; font-size: 15px; }
+  .wi .btn { padding: 10px 18px; font-size: 15px; }
+  .wi.dim { background: #f7f1fb; opacity: .85; } .wi.dim .t { font-size: 16px; color: var(--ink-soft); }
+  details.gone { margin: 10px 0; } details.gone summary { cursor: pointer; font-weight: 700; color: var(--ink-soft); padding: 6px 2px; }
+  .tag { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 3px 9px; border-radius: 99px; background: var(--purple); color: #fff; }
+  .wi.on .tag { background: #2a9d5c; }
+
+  /* leaderboard */
+  .lb { display: grid; grid-template-columns: 1fr 44px; gap: 4px 12px; align-items: center; }
+  .lb .bar { height: 12px; border-radius: 6px; background: #f1e7f8; overflow: hidden; } .lb .bar b { display: block; height: 100%; background: var(--world-gradient); border-radius: 6px; }
+  .lb .n { font-family: var(--head); font-size: 22px; text-align: right; } .lb .nm { font-weight: 600; font-size: 14px; margin-top: 6px; grid-column: 1 / -1; }
+
+  /* feedback */
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 6px; }
+  .chip { border: 2px solid var(--line); background: #fff; border-radius: 99px; padding: 7px 15px; font-weight: 600; font-size: 15px; cursor: pointer; }
+  .chip.on { background: var(--purple); border-color: var(--purple); color: #fff; }
+  .fb { border-left: 4px solid var(--purple); background: #fcf5f0; padding: 10px 14px; margin: 8px 0; border-radius: 0 12px 12px 0; font-size: 17px; line-height: 1.4; }
+  .fb small { color: var(--ink-soft); display: block; margin-bottom: 3px; font-size: 13px; font-weight: 600; }
+
+  /* votes */
+  .vr { display: flex; align-items: flex-start; gap: 12px; border: 2px solid var(--line); border-radius: 14px; padding: 10px 14px; margin: 8px 0; }
+  .vr.sel { border-color: #f0c9c5; background: #fff6f5; }
+  .vr input { width: 22px; height: 22px; margin-top: 3px; accent-color: var(--purple); flex: none; }
+  .vr .b { flex: 1; min-width: 0; } .vr .t { color: var(--ink-soft); font-size: 13px; font-weight: 600; }
+  .vr .p { font-weight: 700; font-size: 17px; margin: 2px 0; } .vr .p i { font-style: normal; color: var(--purple); margin-right: 3px; }
+  .vr .a { color: var(--ink-soft); font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; }
+  .vr .btn { padding: 8px 16px; font-size: 14px; flex: none; }
+  #votes { max-height: 70vh; overflow-y: auto; }
+  .btn[disabled] { opacity: .4; pointer-events: none; }
+
+  /* read-only mode: anyone can look, only the PIN unlocks the buttons that change or delete things */
+  #app.ro .edit-only { display: none !important; }
+  .lock { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: var(--purple-tint); border-radius: 14px; padding: 10px 14px; margin: 12px 0 0; }
+  .lock span { font-weight: 600; }
+  .lock .btn { padding: 8px 16px; font-size: 14px; }
+  #cancel { margin-top: 10px; }
+
+  /* login */
+  #login { max-width: 360px; margin: 14vh auto; text-align: center; padding: 0 16px; }
+  #login input { width: 100%; font: 700 30px var(--head); letter-spacing: .3em; text-align: center; border: 2px solid var(--line); border-radius: 16px; padding: 14px; margin: 18px 0 12px; outline: none; color: var(--ink); }
+  #login input:focus { border-color: var(--purple); }
+  #err { color: #c4251a; min-height: 22px; font-weight: 600; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<section id="login" hidden>
+  <h1>Booth <span class="accent">backstage</span></h1>
+  <p class="note">Enter the PIN to make changes.</p>
+  <input id="pin" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="••••••">
+  <div id="err"></div>
+  <button class="btn" id="go">Enter</button><br>
+  <button class="btn ghost" id="cancel" type="button">Back to results</button>
+</section>
+
+<main id="app" hidden>
+  <h1>Booth <span class="accent">backstage</span></h1>
+  <p class="note">Updates live. Never shown on the TV.</p>
+  <div class="lock" id="lock" hidden><span>Read only.</span><button class="btn ghost" id="unlock" type="button">Unlock to edit</button></div>
+  <div class="stats">
+    <div class="stat"><b id="total">0</b>voters</div>
+    <div class="stat p"><b id="nonusers">0</b>don't use Firefox</div>
+    <div class="stat"><b id="pending">0</b>write-ins to review</div>
+  </div>
+  <div class="tools"><a class="btn ghost" href="/api/export.csv">Download CSV</a><a class="btn ghost edit-only" href="/kits.html">Kit for each feature</a><button class="btn danger edit-only" id="wipe">Delete ALL votes</button></div>
+
+  <h2>Write-in features</h2>
+  <p class="note">Typed in by visitors. Nothing shows on the TV until you say so.</p>
+  <div id="wi"></div>
+
+  <h2>Leaderboard</h2>
+  <p class="note">3 points for a 1st choice, 2 for 2nd, 1 for 3rd.</p>
+  <div class="lb" id="lb"></div>
+
+  <h2>All votes</h2>
+  <p class="note edit-only">Tick the ones to delete. There is no undo.</p>
+  <div class="tools edit-only"><button class="btn ghost" id="selAll">Select all</button><button class="btn danger" id="delSel" disabled>Delete selected</button></div>
+  <div id="votes"></div>
+
+  <h2>What people wrote</h2>
+  <div class="chips" id="chips"></div>
+  <div id="fb"></div>
+</main>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let cfg, filter = 'all', timer;
+
+async function api(url, opts) {
+  const r = await fetch(url, opts);
+  if (r.status === 401) { showLogin(); throw new Error('login'); }
+  return r;
+}
+function showLogin() { clearInterval(timer); $('#app').hidden = true; $('#login').hidden = false; $('#pin').focus(); }
+
+async function login() {
+  const r = await fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin: $('#pin').value.trim() }) });
+  if (r.ok) { $('#pin').value = ''; $('#err').textContent = ''; return start(); }
+  $('#err').textContent = (await r.json()).error || 'Try again';
+}
+$('#go').onclick = login;
+$('#unlock').onclick = showLogin;
+$('#cancel').onclick = () => start();
+$('#pin').onkeydown = (e) => { if (e.key === 'Enter') login(); };
+
+async function start() {
+  const me = await (await fetch('/api/admin/me')).json();
+  cfg = cfg || await (await fetch('/api/config')).json();
+  $('#app').classList.toggle('ro', !me.ok);     // no PIN: look, but don't touch
+  $('#lock').hidden = !!me.ok;
+  $('#login').hidden = true; $('#app').hidden = false;
+  await load(); clearInterval(timer); timer = setInterval(() => load().catch(() => {}), 3000);
+}
+
+async function load() {
+  const [r, wi, fb, vl] = await Promise.all(['/api/results', '/api/writeins', '/api/feedback', '/api/admin/votes'].map((u) => api(u).then((x) => x.json())));
+  $('#total').textContent = r.total; $('#nonusers').textContent = r.nonUsers;
+  $('#pending').textContent = wi.filter((w) => !w.approved && !w.dismissed).length;
+
+  // write-ins: pending first, then by popularity
+  const active = wi.filter((w) => !w.dismissed).sort((a, b) => a.approved - b.approved || b.count - a.count);
+  const gone = wi.filter((w) => w.dismissed);
+  const people = (n) => `${n} ${n === 1 ? 'person' : 'people'}`;
+  $('#wi').innerHTML = (active.length ? active.map((w) => `<div class="wi ${w.approved ? 'on' : 'pending'}">
+      <span class="t">${esc(w.label)}</span><em>${people(w.count)}</em>
+      <span class="tag">${w.approved ? 'on TV' : 'review'}</span>
+      <button class="btn edit-only ${w.approved ? 'ghost' : ''}" data-key="${esc(w.key)}" data-on="${w.approved ? 0 : 1}">${w.approved ? 'Hide from TV' : 'Show on TV'}</button>
+      <button class="btn ghost dismiss edit-only" data-key="${esc(w.key)}" data-dismiss="1">Dismiss</button></div>`).join('')
+    : '<p class="note">No write-ins to review.</p>')
+    + (gone.length ? `<details class="gone"${document.querySelector('#wi details[open]') ? ' open' : ''}><summary>Dismissed (${gone.length})</summary>${gone.map((w) => `<div class="wi dim">
+      <span class="t">${esc(w.label)}</span><em>${people(w.count)}</em>
+      <button class="btn ghost edit-only" data-key="${esc(w.key)}" data-dismiss="0">Restore</button></div>`).join('')}</details>` : '');
+
+  const names = Object.fromEntries([...cfg.features, ...r.custom].map((f) => [f.id, f.name]));
+  const rows = Object.entries(r.favorite).sort((a, b) => b[1] - a[1]).slice(0, 12);
+  const max = Math.max(1, ...rows.map((x) => x[1]));
+  $('#lb').innerHTML = rows.map(([id, n]) => `<div class="nm">${esc(names[id] || id)}</div><div class="bar"><b style="width:${n / max * 100}%"></b></div><div class="n">${n}</div>`).join('');
+
+  const textQs = cfg.questions.filter((q) => q.type === 'text');
+  $('#chips').innerHTML = [{ id: 'all', label: 'All' }, ...textQs.map((q) => ({ id: q.id, label: q.label || q.id }))]
+    .map((c) => `<button class="chip ${filter === c.id ? 'on' : ''}" data-f="${c.id}">${esc(c.label)}${c.id === 'all' ? ` (${fb.length})` : ` (${fb.filter((x) => x.q === c.id).length})`}</button>`).join('');
+  const qLabel = Object.fromEntries(textQs.map((q) => [q.id, q.label || q.id]));
+  const shown = fb.filter((x) => filter === 'all' || x.q === filter);
+  $('#fb').innerHTML = shown.length ? shown.map((x) => `<div class="fb"><small>${esc(qLabel[x.q] || x.q)}${x.q === 'why_fav' && x.top ? ` · about ${esc(x.top)}` : ''} · ${new Date(x.t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small>${esc(x.text)}</div>`).join('')
+    : '<p class="note">Nothing yet.</p>';
+  renderVotes(vl);
+}
+
+// ---- votes: pick and delete. Selection survives the 3-second refresh. ----
+const sel = new Set();
+let shownIds = [];
+const qShort = () => Object.fromEntries(cfg.questions.map((q) => [q.id, q.label || q.id]));
+function renderVotes(list) {
+  shownIds = list.map((v) => v.id);
+  for (const id of [...sel]) if (!shownIds.includes(id)) sel.delete(id); // already deleted elsewhere
+  const lab = qShort();
+  $('#votes').innerHTML = list.length ? list.map((v) => {
+    const picks = v.nonUser ? "<i>–</i>Doesn't use Firefox" : v.picks.map((p, i) => `<i>${i + 1}.</i>${esc(p)}`).join(' &nbsp; ');
+    const ans = Object.entries(v.answers).map(([q, t]) => `<b>${esc(lab[q] || q)}:</b> ${esc(t)}`).join(' · ');
+    return `<div class="vr ${sel.has(v.id) ? 'sel' : ''}"><input class="edit-only" type="checkbox" data-id="${v.id}" ${sel.has(v.id) ? 'checked' : ''}>
+      <div class="b"><div class="t">${new Date(v.ts).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' })}</div>
+      <div class="p">${picks}</div>${ans ? `<div class="a">${ans}</div>` : ''}</div>
+      <button class="btn danger edit-only" data-del="${v.id}">Delete</button></div>`;
+  }).join('') : '<p class="note">No votes yet.</p>';
+  syncSel();
+}
+function syncSel() {
+  $('#delSel').disabled = !sel.size;
+  $('#delSel').textContent = sel.size ? `Delete selected (${sel.size})` : 'Delete selected';
+  $('#selAll').textContent = sel.size && sel.size === shownIds.length ? 'Select none' : 'Select all';
+}
+async function deleteVotes(ids) {
+  await api('/api/admin/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids }) });
+  ids.forEach((i) => sel.delete(i));
+  await load();
+}
+$('#votes').onchange = (e) => {
+  const c = e.target.closest('input[data-id]'); if (!c) return;
+  c.checked ? sel.add(c.dataset.id) : sel.delete(c.dataset.id);
+  c.closest('.vr').classList.toggle('sel', c.checked); syncSel();
+};
+$('#votes').onclick = async (e) => {
+  const b = e.target.closest('button[data-del]'); if (!b) return;
+  if (!confirm('Delete this vote? There is no undo.')) return;
+  b.disabled = true; await deleteVotes([b.dataset.del]);
+};
+$('#selAll').onclick = () => {
+  if (sel.size === shownIds.length) sel.clear(); else shownIds.forEach((i) => sel.add(i));
+  document.querySelectorAll('#votes input[data-id]').forEach((c) => { c.checked = sel.has(c.dataset.id); c.closest('.vr').classList.toggle('sel', c.checked); });
+  syncSel();
+};
+$('#delSel').onclick = async () => {
+  if (!confirm(`Delete ${sel.size} vote${sel.size === 1 ? '' : 's'}? There is no undo.`)) return;
+  await deleteVotes([...sel]);
+};
+
+$('#wi').onclick = async (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  b.disabled = true;
+  const post = (url, body) => api(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (b.dataset.dismiss !== undefined) await post('/api/dismiss', { key: b.dataset.key, dismissed: b.dataset.dismiss === '1' });
+  else await post('/api/approve', { key: b.dataset.key, approved: b.dataset.on === '1' });
+  load();
+};
+$('#chips').onclick = (e) => { const c = e.target.closest('.chip'); if (c) { filter = c.dataset.f; load(); } };
+$('#wipe').onclick = async () => {
+  if (prompt('Delete every vote, answer and write-in? There is no undo.\n\nType DELETE to confirm.') !== 'DELETE') return;
+  await api('/api/admin/delete-all', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ confirm: 'DELETE' }) });
+  sel.clear(); await load();
+};
+start();
+</script>
+</body>
+</html>

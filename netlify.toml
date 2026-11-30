@@ -1,0 +1,17 @@
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+
+# Pretty URLs for the three pages (the API itself is routed by the function's own `config.path`)
+[[redirects]]
+  from = "/tv"
+  to = "/tv.html"
+  status = 200
+[[redirects]]
+  from = "/admin"
+  to = "/admin.html"
+  status = 200
+[[redirects]]
+  from = "/kits"
+  to = "/kits.html"
+  status = 200

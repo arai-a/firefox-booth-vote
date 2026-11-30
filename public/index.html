@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en" class="loading">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pick your Firefox favourite</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Firefox Vote">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/style.css">
+<script src="/i18n.js"></script>
+<style>
+  body { min-height: 100vh; min-height: 100dvh; overflow-x: hidden; }
+  #app { max-width: 720px; margin: 0 auto; padding: 20px 16px 40px; min-height: 100dvh; display: flex; flex-direction: column; }
+  .screen { display: none; flex: 1; flex-direction: column; animation: in .35s ease both; }
+  .screen.on { display: flex; }
+  @keyframes in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+  .fs { position: fixed; top: calc(10px + env(safe-area-inset-top)); right: 12px; z-index: 20; display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; padding: 10px 16px 10px 13px;
+        background: var(--purple); color: #fff; font: 700 15px/1 var(--body); box-shadow: 0 3px 0 #5530b5; }
+  .fs svg { width: 16px; height: 16px; flex: none; }
+  .fs[hidden] { display: none; }
+  .center { align-items: center; justify-content: center; text-align: center; gap: 18px; }
+  .kit-hero { width: min(300px, 62vw); height: auto; }
+  .big { font-size: clamp(46px, 13vw, 84px); }
+  .lede { font-size: 18px; color: var(--ink-soft); margin: 0; max-width: 30ch; line-height: 1.4; }
+  .btn { border: 0; border-radius: 999px; padding: 16px 34px; font-weight: 700; font-size: 18px; background: var(--purple); color: #fff;
+         box-shadow: 0 6px 0 #5530b5; transition: transform .08s, box-shadow .08s; }
+  .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #5530b5; }
+  .btn.purple { background: var(--purple); box-shadow: 0 6px 0 #5530b5; }
+  .btn.purple:active { box-shadow: 0 2px 0 #5530b5; }
+  .btn[disabled] { opacity: .35; pointer-events: none; }
+  .link { background: none; border: 0; color: var(--ink-soft); text-decoration: underline; padding: 10px; font-size: 16px; }
+
+  h2.q { font-size: clamp(34px, 9vw, 52px); margin: 6px 0 4px; }
+  .hint { color: var(--ink-soft); margin: 0 0 16px; font-size: 16px; }
+
+  /* feature grid */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .card { position: relative; text-align: center; background: #fff; border: 2px solid var(--line); border-radius: 22px; padding: 14px 10px; min-height: 76px;
+          display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; transition: transform .15s, border-color .15s, background .15s; }
+    .card .name { font-family: var(--head); font-weight: 700; font-size: 25px; text-transform: uppercase; line-height: 1; }
+  .card .blurb { font-size: 13px; color: var(--ink-soft); }
+  .card:active { transform: scale(.97); }
+  .card.sel { border-color: var(--purple); background: var(--purple-tint); transform: scale(1.02); box-shadow: 0 0 0 4px rgba(117,67,227,.18); }
+  .card.full { opacity: .45; }
+  .card.shake { animation: shake .35s; }
+  @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .picks { font-weight: 700; color: var(--purple); margin: 0 0 14px; font-size: 16px; }
+  .other-in { display: none; width: 100%; margin-top: 12px; border: 2px solid var(--purple); border-radius: 16px; padding: 14px 16px; font: 18px var(--body); color: var(--ink); outline: none; box-shadow: 0 0 0 4px rgba(117,67,227,.15); }
+  .other-in.on { display: block; }
+  .card.sel[data-rank="1"]::after { background: var(--dark-purple); }
+  .picks { line-height: 1.35; }
+  .tray { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 12px; text-align: left; }
+  .slot { display: flex; flex-direction: column; gap: 2px; min-height: 62px; padding: 8px 10px; border: 2px dashed #d5c4ee; border-radius: 14px; background: #fff; }
+  .slot .r { font-family: var(--head); font-weight: 700; text-transform: uppercase; font-size: 17px; line-height: 1; color: var(--ink-soft); }
+  .slot .n { font-size: 13px; font-weight: 600; line-height: 1.2; color: var(--ink-soft); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .slot { position: relative; user-select: none; -webkit-user-select: none; }
+  .slot.on { border: 2px solid var(--purple); background: var(--purple-tint); cursor: grab; touch-action: none; }
+  .slot.on .n { padding-right: 14px; }
+  .slot .x { position: absolute; top: 0; right: 0; width: 30px; height: 30px; border: 0; background: none; font-size: 22px; line-height: 30px; color: var(--ink-soft); cursor: pointer; touch-action: manipulation; }
+  .slot.drag { z-index: 5; cursor: grabbing; box-shadow: 0 10px 24px rgba(33,3,64,.22); transition: none; opacity: .96; }
+  .slot.target { outline: 3px dashed var(--purple); outline-offset: 2px; }
+  .nouser { display: block; width: 100%; max-width: 420px; margin: 10px auto 0; padding: 10px 14px; border: 2px dashed #cdbcec; border-radius: 999px; background: #fff; font-family: var(--head); font-weight: 700; font-size: 20px; text-transform: uppercase; color: var(--ink-soft); }
+  .nouser.sel { border-style: solid; border-color: var(--purple); background: var(--purple-tint); color: var(--purple); }
+  .slot.on { border: 2px solid var(--purple); background: var(--purple-tint); }
+  .slot.on .r { color: var(--purple); } .slot.on .n { color: var(--ink); font-weight: 700; }
+  .slot:first-child.on { border-color: var(--dark-purple); } .slot:first-child.on .r { color: var(--dark-purple); }
+  .card.sel::after { content: attr(data-rank); position: absolute; top: -11px; right: -7px; box-shadow: 0 0 0 3px #fff; background: var(--purple); color: #fff; width: 30px; height: 30px; border-radius: 50%; font-family: var(--head); font-size: 20px; line-height: 31px; font-weight: 700; }
+  .card.none, .card.other { grid-column: 1 / -1; flex-direction: row; justify-content: center; padding: 14px; }
+  .card.none .name { margin: 0; font-size: 22px; }
+  .grid { grid-template-columns: repeat(2, 1fr); } @media (min-width: 560px) { .grid { grid-template-columns: repeat(3, 1fr); } .card.none { grid-column: auto; flex-direction: column; } }
+  .sticky { position: sticky; bottom: 0; padding: 16px 0 calc(8px + env(safe-area-inset-bottom)); margin-top: auto; background: linear-gradient(rgba(255,255,255,0), #fff 18px); text-align: center; }
+
+  /* choice list / scale / text */
+  .opts { display: flex; flex-direction: column; gap: 10px; }
+  .opt { text-align: left; background: #fff; border: 2px solid var(--line); border-radius: 18px; padding: 16px 18px; font-size: 18px; font-weight: 600; transition: all .15s; }
+  .opt.sel { border-color: var(--purple); background: var(--purple-tint); }
+  .scale { display: flex; gap: 8px; }
+  .scale button { flex: 1; aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--line); background: #fff; font-family: var(--head); font-weight: 700; font-size: 34px; }
+  .scale button.sel { background: var(--purple); border-color: var(--purple); color: #fff; transform: scale(1.1); }
+  .scale-labels { display: flex; justify-content: space-between; margin-top: 10px; color: var(--ink-soft); font-size: 15px; }
+  textarea { width: 100%; min-height: 150px; border: 2px solid var(--line); border-radius: 18px; padding: 16px; font: 18px/1.4 var(--body); color: var(--ink); resize: none; outline: none; }
+  textarea:focus { border-color: var(--purple); box-shadow: 0 0 0 4px rgba(117,67,227,.15); }
+
+  .progress { display: flex; gap: 6px; margin-bottom: 14px; }
+  .progress i { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
+  .progress i.done { background: var(--purple); }
+  .progress i.now { background: linear-gradient(90deg, var(--purple) 50%, var(--line) 50%); }
+  .qkit { width: 110px; align-self: flex-end; margin-bottom: -10px; }
+
+  /* after-vote results peek */
+  .peek { width: 100%; text-align: left; margin-top: 8px; }
+  .row { display: grid; grid-template-columns: 1fr 38px; gap: 10px; align-items: center; margin: 7px 0; font-weight: 600; }
+  .row img { width: 34px; height: 34px; }
+  .row .bar { height: 12px; border-radius: 6px; background: var(--line); overflow: hidden; }
+  .row .bar b { display: block; height: 100%; width: 0; border-radius: 6px; background: var(--world-gradient); transition: width .6s cubic-bezier(.2,.8,.2,1); }
+  .row .n { text-align: right; font-family: var(--head); font-size: 22px; }
+</style>
+</head>
+<body>
+<button class="fs" id="fs" type="button" hidden>
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg>
+  <span data-i18n="fullscreen.enter"></span>
+</button>
+<div id="app">
+
+  <section class="screen center on" id="s-welcome">
+    <img class="kit-hero" src="/assets/kit/kit-hero-sit-look-forward.svg" alt="">
+    <h1 class="big" data-i18n-html="welcome.title"></h1>
+    <p class="lede" data-i18n="welcome.lede"></p>
+    <button class="btn" id="start" data-i18n="welcome.start"></button>
+    <div class="langs" id="langs"></div>
+  </section>
+
+  <section class="screen" id="s-vote">
+    <h2 class="q" data-i18n-html="vote.title"></h2>
+    <p class="picks" id="picks"></p>
+    <div class="grid" id="grid"></div>
+    <input class="other-in" id="otherIn" maxlength="30" data-i18n-placeholder="vote.otherPlaceholder" autocomplete="off">
+    <div class="sticky"><div class="tray" id="tray"></div><button class="btn" id="cast" disabled></button><button class="nouser" id="nouser" type="button" data-i18n="vote.noUser"></button></div>
+  </section>
+
+  <section class="screen center" id="s-voted">
+    <img class="kit-hero" src="/assets/kit/kit-jump-hover.svg" alt="" style="width:min(220px,50vw)">
+    <h2 class="big" style="font-size:clamp(40px,11vw,64px)" data-i18n-html="voted.title"></h2>
+    <div class="peek" id="peek"></div>
+    <p class="lede" style="max-width:none" data-i18n="voted.lede"></p>
+    <button class="btn purple" id="toQs" data-i18n="voted.yes"></button>
+    <button class="link" id="skipQs" data-i18n="voted.no"></button>
+  </section>
+
+  <section class="screen" id="s-q">
+    <div class="progress" id="progress"></div>
+    <img class="qkit" id="qkit" src="" alt="">
+    <h2 class="q" id="qtitle"></h2>
+    <p class="hint" id="qhint"></p>
+    <div id="qbody"></div>
+    <div class="sticky">
+      <button class="btn purple" id="next" disabled></button><br>
+      <button class="link" id="skip" hidden data-i18n="q.skip"></button>
+    </div>
+  </section>
+
+  <section class="screen center" id="s-done">
+    <img class="kit-hero" src="/assets/kit/kit-heart-curled.svg" alt="">
+    <h2 class="big" data-i18n-html="done.title"></h2>
+    <p class="lede" data-i18n="done.lede"></p>
+    <button class="btn" id="again" data-i18n="done.again"></button>
+  </section>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const t = (k, v) => I18N.t(k, v);
+const fname = (f) => I18N.feature(f);
+const KIOSK = new URLSearchParams(location.search).has('kiosk'); // tablets at the booth: auto-reset between people
+let curScreen = 's-welcome';
+
+// Full screen for the booth iPads (?kiosk only), to hide Safari's address bar. Shown on the welcome screen, and only while not already full screen.
+const root = document.documentElement;
+const canFs = !!(root.requestFullscreen || root.webkitRequestFullscreen);        // iPad Safari has it, iPhone Safari doesn't
+const isFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+function syncFs() { $('#fs').hidden = !(KIOSK && canFs) || isFs() || curScreen !== 's-welcome'; }
+const MAX = 3;
+const QKITS = ['sit-head-tilt', 'headphones-listen', 'closeup-cautious', 'meditate-clouds', 'juggle-icons', 'hold-icons'];
+let topName = '', nonUser = false, qs = [], mine = new Set(), cfg, voteId, picks = new Set(), qi = 0, answer = null, kioskTimer;
+const kit = (n) => `/assets/kit/kit-${n}.svg`;
+const post = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then((r) => r.json());
+function show(id) { document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === id)); window.scrollTo(0, 0); clearTimeout(kioskTimer); curScreen = id; syncFs(); }
+
+async function init() {
+  [cfg] = await Promise.all([fetch('/api/config').then((r) => r.json()), I18N.ready]);
+  document.title = t('page.title');
+  document.documentElement.classList.remove('loading');
+  const langs = I18N.site.languages;
+  if (langs.length > 1) $('#langs').innerHTML = langs.map((l) => `<button class="link${l.code === I18N.lang ? ' on' : ''}" lang="${l.code}" data-lang="${l.code}">${l.name}</button>`).join('');
+  $('#langs').onclick = (e) => { const b = e.target.closest('[data-lang]'); if (b && b.dataset.lang !== I18N.lang) I18N.setLang(b.dataset.lang); };
+  $('#grid').innerHTML = cfg.features.map((f) => `<button class="card" data-id="${f.id}"><span class="name">${fname(f)}</span></button>`).join('')
+    + `<button class="card other" data-id="other"><span class="name">${t('vote.other')}</span></button>`;
+  $('#grid').onclick = (e) => {
+    const c = e.target.closest('.card'); if (!c) return;
+    const id = c.dataset.id;
+    picks.delete('nouser');                      // tapping a feature switches back to voting
+    if (picks.has(id)) picks.delete(id);
+    else if (picks.size >= MAX) { c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); return; }
+    else picks.add(id);
+    syncPicks();
+    if (id === 'other' && picks.has('other')) $('#otherIn').focus();
+  };
+  $('#otherIn').oninput = syncPicks;
+  $('#nouser').onclick = () => { const was = picks.has('nouser'); picks.clear(); if (!was) picks.add('nouser'); syncPicks(); };   // exclusive: clears every feature pick
+
+  // ---- ranking tray: drag a box to reorder (mouse or finger), x to remove, left/right arrow keys too ----
+  const tray = $('#tray'); let drag = null;
+  tray.addEventListener('click', (e) => { const x = e.target.closest('.x'); if (x) { picks.delete(x.dataset.id); syncPicks(); } });
+  tray.addEventListener('keydown', (e) => {
+    const s = e.target.closest('.slot.on'); if (!s || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    const from = [...tray.children].indexOf(s), to = from + (e.key === 'ArrowLeft' ? -1 : 1);
+    e.preventDefault(); if (reorder(from, to)) tray.children[to].focus();
+  });
+  tray.addEventListener('pointerdown', (e) => {
+    const s = e.target.closest('.slot.on'); if (!s || e.target.closest('.x') || e.button > 0) return;
+    const slots = [...tray.children];
+    drag = { s, id: e.pointerId, x0: e.clientX, y0: e.clientY, moved: false, from: slots.indexOf(s), to: slots.indexOf(s),
+             rects: slots.map((el) => el.getBoundingClientRect()), filled: slots.filter((el) => el.classList.contains('on')).length };
+    try { s.setPointerCapture(e.pointerId); } catch { /* synthetic pointers can't be captured */ }
+  });
+  tray.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+    if (!drag.moved && Math.hypot(dx, dy) < 6) return;            // under 6px is still a tap
+    drag.moved = true; drag.s.classList.add('drag'); drag.s.style.transform = `translate(${dx}px, ${dy}px) scale(1.05)`;
+    const cx = drag.rects[drag.from].left + drag.rects[drag.from].width / 2 + dx;
+    let best = 0, bd = Infinity;                                  // the filled slot whose centre is nearest the dragged box
+    for (let i = 0; i < drag.filled; i++) { const d = Math.abs(drag.rects[i].left + drag.rects[i].width / 2 - cx); if (d < bd) { bd = d; best = i; } }
+    if (best !== drag.to) { drag.to = best; [...tray.children].forEach((el, i) => el.classList.toggle('target', i === best && i !== drag.from)); }
+  });
+  const endDrag = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag; drag = null;
+    try { d.s.releasePointerCapture(e.pointerId); } catch { /* ignore */ }
+    if (d.moved && e.type === 'pointerup' && reorder(d.from, d.to)) return;
+    syncPicks();                                                  // drop back where it was
+  };
+  tray.addEventListener('pointerup', endDrag); tray.addEventListener('pointercancel', endDrag);   // tap a filled slot to take it back out
+  syncPicks();
+}
+function reorder(from, to) {
+  const arr = [...picks].filter((x) => x !== 'nouser');
+  if (from === to || to < 0 || to >= arr.length) return false;
+  const [m] = arr.splice(from, 1); arr.splice(to, 0, m);
+  picks.clear(); arr.forEach((x) => picks.add(x));               // a Set keeps insertion order, and tap order is the rank
+  syncPicks(); return true;
+}
+function syncPicks() {
+  document.querySelectorAll('#grid .card').forEach((x) => {
+    x.classList.toggle('sel', picks.has(x.dataset.id));
+    x.dataset.rank = [...picks].indexOf(x.dataset.id) + 1;          // tap order = rank
+    x.classList.toggle('full', picks.size >= MAX && !picks.has(x.dataset.id));
+  });
+  const other = picks.has('other'), nouser = picks.has('nouser');
+  $('#otherIn').classList.toggle('on', other);
+  $('#picks').textContent = nouser ? t('vote.hintNoUser')
+    : picks.size > 1 ? t('vote.hintReorder')
+    : picks.size ? t('vote.hintMore')
+    : t('vote.hintFirst');
+  const order = [...picks].filter((x) => x !== 'nouser');
+  const label = (id) => id === 'other' ? ($('#otherIn').value.trim() || t('vote.otherDefault')) : fname(cfg.features.find((f) => f.id === id) || { id, name: id });
+  $('#tray').style.display = nouser ? 'none' : '';
+  $('#nouser').classList.toggle('sel', nouser);
+  $('#tray').replaceChildren(...[0, 1, 2].map((i) => {
+    const id = order[i];
+    const s = document.createElement('div'); s.className = 'slot' + (id ? ' on' : ''); s.dataset.id = id || '';
+    const r = document.createElement('span'); r.className = 'r'; r.textContent = t('rank.' + (i + 1));
+    const n = document.createElement('span'); n.className = 'n'; n.textContent = id ? label(id) : t('vote.slotEmpty');
+    s.append(r, n);
+    if (id) {
+      s.tabIndex = 0; s.setAttribute('aria-label', t('vote.slotAria', { rank: t('rank.' + (i + 1)), name: label(id) }));
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'x'; x.dataset.id = id; x.textContent = '×'; x.setAttribute('aria-label', t('vote.removeAria', { name: label(id) }));
+      s.append(x);
+    }
+    return s;
+  }));
+  $('#cast').textContent = nouser ? t('vote.continue') : t('vote.cast');
+  $('#cast').disabled = !picks.size || (other && !$('#otherIn').value.trim());
+}
+init();
+
+$('#fs').onclick = () => {
+  try { const p = (root.requestFullscreen || root.webkitRequestFullscreen).call(root); if (p && p.catch) p.catch(() => {}); }   // the browser may refuse; nothing to do then
+  catch { /* not allowed here */ }
+};
+['fullscreenchange', 'webkitfullscreenchange'].forEach((e) => document.addEventListener(e, syncFs));
+syncFs();
+
+$('#start').onclick = () => show('s-vote');
+$('#cast').onclick = async () => {
+  $('#cast').disabled = true;
+  nonUser = picks.has('nouser');
+  qs = cfg.questions.filter((q) => !q.audience || q.audience === (nonUser ? 'nonUsers' : 'users'));
+  const order = [...picks];                                   // insertion order = the order they tapped, so order[0] is their top pick
+  const favorites = order.filter((x) => x !== 'other' && x !== 'nouser');
+  const custom = picks.has('other') ? $('#otherIn').value : '';
+  const customIndex = order.indexOf('other');
+  topName = order[0] === 'other' ? custom.trim().replace(/\s+/g, ' ') : fname(cfg.features.find((f) => f.id === order[0]) || { name: '' });
+  try { ({ id: voteId } = await post('/api/vote', nonUser ? { nonUser: true } : { favorites, custom, customIndex })); } catch { $('#cast').disabled = false; return alert(t('vote.error')); }
+  if (nonUser) { qi = 0; return showQ(); }   // no results peek: straight to "what would make you switch?"
+  mine = new Set(favorites);
+  await renderPeek();
+  show('s-voted');
+};
+async function renderPeek() {
+  const r = await (await fetch('/api/results')).json();
+  const items = [...cfg.features.map((f) => ({ id: f.id, name: fname(f) })), ...r.custom];
+  const rows = items.sort((a, b) => (r.favorite[b.id] || 0) - (r.favorite[a.id] || 0)).slice(0, 5);
+  const max = Math.max(1, ...rows.map((f) => r.favorite[f.id] || 0));
+  $('#peek').innerHTML = `<div class="peek-title">${t('peek.title')}</div>` + rows.map((f) => `<div class="row ${mine.has(f.id) ? 'mine' : ''}"><div><div style="font-size:14px;margin-bottom:3px">${f.name}</div><div class="bar"><b data-w="${(r.favorite[f.id] || 0) / max * 100}"></b></div></div><span class="n">${r.favorite[f.id] || 0}</span></div>`).join('');
+  requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('#peek .bar b').forEach((b) => (b.style.width = b.dataset.w + '%'))));
+}
+$('#toQs').onclick = () => { qi = 0; showQ(); };
+$('#skipQs').onclick = done;
+$('#again').onclick = reset;
+
+function showQ() {
+  const q = qs[qi];
+  answer = null;
+  $('#progress').innerHTML = qs.map((_, i) => `<i class="${i < qi ? 'done' : i === qi ? 'now' : ''}"></i>`).join('');
+  $('#qkit').src = kit(QKITS[qi % QKITS.length]);
+  $('#qtitle').textContent = I18N.question(q, 'prompt').replace('{top}', topName);
+  const hint = I18N.question(q, 'hint');
+  $('#qhint').textContent = hint;
+  $('#qhint').style.display = hint ? '' : 'none';
+  $('#skip').hidden = !q.skippable;
+  $('#next').disabled = true;
+  $('#next').textContent = qi === qs.length - 1 ? t('q.finish') : t('q.next');
+  const body = $('#qbody');
+
+  if (q.type === 'single') {
+    const opts = q.optionsFrom === 'features'
+      ? [...cfg.features.map((f) => ({ id: f.id, label: fname(f), kit: f.kit })), ...(q.allowNone ? [{ id: 'none', label: t('q.none') }] : [])]
+      : q.options;
+    if (q.optionsFrom === 'features') {
+      body.innerHTML = `<div class="grid">${opts.map((o) => o.kit
+        ? `<button class="card" data-id="${o.id}"><span class="name">${o.label}</span></button>`
+        : `<button class="card none" data-id="${o.id}"><span class="name">${o.label}</span></button>`).join('')}</div>`;
+      body.firstChild.onclick = (e) => { const c = e.target.closest('.card'); if (!c) return; answer = c.dataset.id; body.querySelectorAll('.card').forEach((x) => x.classList.toggle('sel', x === c)); $('#next').disabled = false; };
+    } else {
+      body.innerHTML = `<div class="opts">${opts.map((o) => `<button class="opt" data-id="${o.id}">${o.label}</button>`).join('')}</div>`;
+      body.firstChild.onclick = (e) => { const c = e.target.closest('.opt'); if (!c) return; answer = c.dataset.id; body.querySelectorAll('.opt').forEach((x) => x.classList.toggle('sel', x === c)); $('#next').disabled = false; };
+    }
+  } else if (q.type === 'scale') {
+    body.innerHTML = `<div class="scale">${[1,2,3,4,5].map((n) => `<button data-n="${n}">${n}</button>`).join('')}</div><div class="scale-labels"><span>${I18N.question(q, 'low')}</span><span>${I18N.question(q, 'high')}</span></div>`;
+    body.firstChild.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; answer = Number(b.dataset.n); body.querySelectorAll('button').forEach((x) => x.classList.toggle('sel', x === b)); $('#next').disabled = false; };
+  } else {
+    body.innerHTML = `<textarea maxlength="500" ></textarea>`;
+    const ta = body.firstChild;
+    ta.placeholder = I18N.question(q, 'placeholder');
+    ta.oninput = () => { answer = ta.value.trim(); $('#next').disabled = !answer; };
+  }
+  show('s-q');
+}
+$('#next').onclick = async () => {
+  const q = qs[qi];
+  $('#next').disabled = true;
+  post('/api/answer', { id: voteId, q: q.id, value: answer }).catch(() => {});
+  advance();
+};
+$('#skip').onclick = advance;
+function advance() { if (++qi < qs.length) showQ(); else done(); }
+function done() { show('s-done'); if (KIOSK) kioskTimer = setTimeout(reset, 12000); }
+function reset() { voteId = null; nonUser = false; topName = ''; picks.clear(); $('#otherIn').value = ''; syncPicks(); show('s-welcome'); }
+</script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+/* Firefox brand palette (see :root) */
+@font-face { font-family: "Mozilla Headline"; src: url("/assets/fonts/MozillaHeadlineCondensed-Regular.otf"); font-weight: 400; }
+@font-face { font-family: "Mozilla Headline"; src: url("/assets/fonts/MozillaHeadlineCondensed-SemiBold.otf"); font-weight: 600; }
+@font-face { font-family: "Mozilla Headline"; src: url("/assets/fonts/MozillaHeadlineCondensed-Bold.otf"); font-weight: 700; }
+
+:root {
+  /* Firefox brand palette */
+  --midnight: #210340;     /* Midnight Purple */
+  --dark-purple: #3a0f6e;  /* Dark Purple */
+  --purple: #7543e3;       /* Purple */
+  --purple-tint: #f1e7f8;  /* Soft Purple */
+  --pink: #ffeafe;         /* Pink */
+  --cream: #fcf5f0;        /* Cream */
+  --black: #15141a;        /* Black */
+  /* Orange appears only in the Firefox logo and Kit. Never for text, buttons, bars or highlights. */
+  --violet: var(--dark-purple);
+  --ink: var(--midnight);
+  --ink-soft: #6c5a82;     /* Midnight Purple, lightened for secondary text */
+  --line: #e4d6f3;
+  /* Brand gradients. Every voting bar uses the World gradient (the Purple one). */
+  --world-gradient: linear-gradient(90deg, #271aff, #e752ff);
+  --dark-gradient: linear-gradient(90deg, #8b37c1, #210340);   /* alternative, not used */
+  --bg: #ffffff;
+  --head: "Mozilla Headline", "Arial Narrow", Impact, sans-serif;
+  --body: "Mozilla Text", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); }
+h1, h2, h3, .head { font-family: var(--head); font-weight: 700; line-height: .95; letter-spacing: .005em; margin: 0; text-transform: uppercase; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.accent, .accent2 { color: var(--purple); }   /* accent words are always Purple */
+
+/* ---- language support ---- */
+html.loading body { visibility: hidden; }   /* avoid a flash of English before the chosen language loads */
+.langs { display: flex; gap: 6px; justify-content: center; }
+.langs .link { font-size: 15px; padding: 6px 10px; border: 0; background: none; color: var(--ink-soft); text-decoration: underline; }
+.langs .link.on { color: var(--purple); font-weight: 700; text-decoration: none; }
+.peek-title { font-family: var(--head); font-weight: 700; text-transform: uppercase; font-size: 20px; color: var(--purple); }
+
+/* Mozilla Headline is Latin-only. Japanese text falls back to the system's Japanese sans (Hiragino on Apple, Yu Gothic/Meiryo on Windows, Noto on Android).
+   Kana and kanji are full-width and need more line height than the condensed Latin headline font. */
+:lang(ja) {
+  --head: "Mozilla Headline", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", "Noto Sans JP", sans-serif;
+  --body: "Mozilla Text", system-ui, -apple-system, "Hiragino Sans", "Yu Gothic UI", "Meiryo", "Noto Sans JP", sans-serif;
+  line-break: strict;
+  word-break: auto-phrase;      /* break between phrases, not mid-word (Chrome/Edge; others fall back to normal) */
+  overflow-wrap: anywhere;
+}
+:lang(ja) h1, :lang(ja) h2, :lang(ja) h3, :lang(ja) .head { line-height: 1.2; letter-spacing: 0; font-weight: 800; }
+:lang(ja) .card .name { font-size: 18px; line-height: 1.25; letter-spacing: 0; }
+:lang(ja) .big { font-size: clamp(34px, 10vw, 64px); }
+:lang(ja) .slot .r, :lang(ja) .row .n { letter-spacing: 0; }
+:lang(ja) .kicker, :lang(ja) .name, :lang(ja) .nouser, :lang(ja) .total span { letter-spacing: 0; }

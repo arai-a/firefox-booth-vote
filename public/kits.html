@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kit for each feature</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+  main { max-width: 880px; margin: 0 auto; padding: 22px 16px 70px; }
+  h1 { font-size: clamp(44px, 9vw, 64px); }
+  .note { color: var(--ink-soft); margin: 6px 0 18px; }
+  a.back { color: var(--purple); font-weight: 700; text-decoration: none; }
+  .btn { border: 0; border-radius: 999px; padding: 10px 20px; font-weight: 700; background: var(--purple); color: #fff; font-size: 15px; }
+  .btn.ghost { background: #fff; color: var(--purple); border: 2px solid var(--line); }
+  .btn:disabled { opacity: .4; }
+
+  .row { display: flex; align-items: center; gap: 14px; border: 2px solid var(--line); border-radius: 16px; padding: 10px 14px; margin: 8px 0; }
+  .row .thumb { width: 64px; height: 64px; object-fit: contain; flex: none; }
+  .row .b { flex: 1; min-width: 0; }
+  .row .nm { font-family: var(--head); font-weight: 700; text-transform: uppercase; font-size: 24px; line-height: 1; }
+  .row .pose { color: var(--ink-soft); font-size: 14px; margin-top: 4px; }
+  .row.changed { border-color: var(--purple); background: var(--purple-tint); }
+  .row .tag { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--purple); }
+
+  #modal { position: fixed; inset: 0; background: rgba(33,3,64,.55); display: flex; align-items: flex-start; justify-content: center; padding: 4vh 12px; z-index: 10; overflow-y: auto; }
+  #modal[hidden], #gate[hidden], #app[hidden] { display: none; }
+  .panel { background: #fff; border-radius: 22px; width: 100%; max-width: 980px; padding: 18px 18px 22px; }
+  .panel header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .panel h2 { font-size: 34px; flex: 1; min-width: 200px; }
+  .panel input { font: 16px var(--body); padding: 10px 14px; border: 2px solid var(--line); border-radius: 999px; outline: none; min-width: 200px; color: var(--ink); }
+  .panel input:focus { border-color: var(--purple); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 10px; }
+  .pose-btn { background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 8px 6px 8px; text-align: center; }
+  .pose-btn img { width: 100%; aspect-ratio: 1; object-fit: contain; display: block; }
+  .pose-btn span { display: block; font-size: 12px; line-height: 1.2; color: var(--ink-soft); margin-top: 4px; overflow-wrap: anywhere; }
+  .pose-btn:hover { border-color: var(--purple); }
+  .pose-btn.cur { border-color: var(--purple); background: var(--purple-tint); }
+  .upbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: var(--purple-tint); border-radius: 14px; padding: 10px 14px; margin-bottom: 14px; }
+  .upbar span { color: var(--ink-soft); font-size: 14px; }
+  .shelf h3 { font-size: 24px; margin: 6px 0 8px; color: var(--purple); }
+  .tile { position: relative; display: block; min-width: 0; }
+  .tile .pose-btn { width: 100%; }
+  .tile .del { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border-radius: 50%; border: 0; background: #fff; box-shadow: 0 0 0 2px var(--line); color: var(--ink-soft); font-size: 17px; line-height: 26px; padding: 0; }
+  .tile .del:hover { color: #c4251a; box-shadow: 0 0 0 2px #f0c9c5; }
+  .grid + h3 { margin-top: 18px; }
+  #gate { max-width: 420px; margin: 16vh auto; text-align: center; padding: 0 16px; }
+</style>
+</head>
+<body>
+<section id="gate" hidden>
+  <h1>Kit <span class="accent">picker</span></h1>
+  <p class="note">Staff only. Log in on the backstage page first.</p>
+  <a class="btn" href="/admin" style="text-decoration:none;display:inline-block">Open backstage</a>
+</section>
+
+<main id="app" hidden>
+  <a class="back" href="/admin">← Backstage</a>
+  <h1>Kit for <span class="accent">each feature</span></h1>
+  <p class="note">Pick a pose. The TV updates right away.</p>
+  <div id="list"></div>
+</main>
+
+<div id="modal" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <header>
+      <h2 id="mTitle"></h2>
+      <input id="q" type="search" placeholder="Search poses" autocomplete="off">
+      <button class="btn ghost" id="close" type="button">Close</button>
+    </header>
+    <div class="upbar">
+      <button class="btn" id="upload" type="button">Upload your own</button>
+      <input id="file" type="file" accept="image/svg+xml,image/png,image/webp,image/gif,image/jpeg" hidden>
+      <span>SVG, PNG, WebP, GIF or JPEG. Transparent works best. Up to 4 MB.</span>
+    </div>
+    <div class="shelf" id="mine" hidden><h3>Your uploads</h3><div class="grid" id="uploads"></div></div>
+    <h3 id="stockTitle" style="font-size:24px;margin:6px 0 8px;color:var(--purple)">Kit poses</h3>
+    <div class="grid" id="poses"></div>
+  </div>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const isUpload = (n) => String(n).startsWith('u-');
+const src = (n) => isUpload(n) ? `/api/kit-image/${n}` : `/assets/kit/kit-${n}.svg`;
+const nice = (n) => n.replace(/-/g, ' ');
+let cfg, poses = [], uploads = [], editing = null;
+const label = (n) => isUpload(n) ? `Your upload: ${(uploads.find((u) => u.id === n) || {}).name || 'image'}` : nice(n);
+
+function gate() { $('#app').hidden = true; $('#modal').hidden = true; $('#gate').hidden = false; }
+
+async function start() {
+  const me = await (await fetch('/api/admin/me')).json();
+  if (!me.ok) return gate();
+  [cfg, poses, uploads] = await Promise.all([fetch('/api/config').then((r) => r.json()), fetch('/assets/kit-list.json').then((r) => r.json()), fetch('/api/admin/kit-uploads').then((r) => r.json())]);
+  $('#gate').hidden = true; $('#app').hidden = false;
+  renderList();
+}
+
+function renderList() {
+  $('#list').innerHTML = cfg.features.map((f) => {
+    const changed = f.kit !== f.defaultKit;
+    return `<div class="row ${changed ? 'changed' : ''}">
+      <img class="thumb" src="${src(f.kit)}" alt="">
+      <div class="b"><div class="nm">${esc(f.name)}</div><div class="pose">${esc(label(f.kit))}${changed ? ' <span class="tag">changed</span>' : ''}</div></div>
+      ${changed ? `<button class="btn ghost" data-reset="${f.id}" type="button">Reset</button>` : ''}
+      <button class="btn" data-pick="${f.id}" type="button">Change</button></div>`;
+  }).join('');
+}
+
+async function save(feature, kit) {
+  const r = await fetch('/api/admin/kit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ feature, kit }) });
+  if (r.status === 401) return gate();
+  if (!r.ok) return alert('Could not save. Try again.');
+  const f = cfg.features.find((x) => x.id === feature);
+  f.kit = kit || f.defaultKit;
+  renderList();
+}
+
+function openPicker(id) {
+  editing = cfg.features.find((f) => f.id === id);
+  $('#mTitle').textContent = `Kit for ${editing.name}`;
+  $('#q').value = '';
+  drawPoses();
+  $('#modal').hidden = false;
+  $('#q').focus();
+}
+function drawPoses() {
+  const q = $('#q').value.trim().toLowerCase();
+  const tile = (n, name, mine) => `<div class="tile"><button class="pose-btn ${n === editing.kit ? 'cur' : ''}" data-pose="${n}" type="button"><img src="${src(n)}" alt="" loading="lazy"><span>${esc(name)}</span></button>${mine ? `<button class="del" data-del="${n}" type="button" aria-label="Delete ${esc(name)}" title="Delete this upload">×</button>` : ''}</div>`;
+  const mine = uploads.filter((u) => u.name.toLowerCase().includes(q));
+  $('#mine').hidden = !mine.length;
+  $('#uploads').innerHTML = mine.map((u) => tile(u.id, u.name, true)).join('');
+  const stock = poses.filter((n) => nice(n).includes(q));
+  $('#stockTitle').hidden = !stock.length && !!mine.length;
+  $('#poses').innerHTML = stock.map((n) => tile(n, nice(n), false)).join('') || (mine.length ? '' : '<p class="note">No poses match.</p>');
+}
+const closePicker = () => { $('#modal').hidden = true; editing = null; };
+
+$('#list').onclick = (e) => {
+  const p = e.target.closest('[data-pick]'), r = e.target.closest('[data-reset]');
+  if (p) openPicker(p.dataset.pick);
+  if (r) save(r.dataset.reset, '');
+};
+async function pick(e) {
+  const del = e.target.closest('[data-del]');
+  if (del) {
+    if (!confirm('Delete this image? Any feature using it goes back to its original Kit.')) return;
+    const r = await fetch('/api/admin/kit-upload-delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: del.dataset.del }) });
+    if (r.status === 401) return gate();
+    uploads = uploads.filter((u) => u.id !== del.dataset.del);
+    cfg = await fetch('/api/config').then((x) => x.json());          // the server reset any feature that used it
+    editing = cfg.features.find((f) => f.id === editing.id);
+    drawPoses(); renderList(); return;
+  }
+  const b = e.target.closest('[data-pose]'); if (!b || !editing) return;
+  const id = editing.id; closePicker(); await save(id, b.dataset.pose);
+}
+$('#poses').onclick = pick; $('#uploads').onclick = pick;
+
+// Upload your own: it is saved, and goes straight onto the feature you opened.
+$('#upload').onclick = () => $('#file').click();
+$('#file').onchange = async () => {
+  const file = $('#file').files[0]; $('#file').value = '';
+  if (!file || !editing) return;
+  if (file.size > 4 * 1024 * 1024) return alert('That file is over 4 MB.');
+  const btn = $('#upload'); btn.disabled = true; btn.textContent = 'Uploading…';
+  try {
+    const r = await fetch('/api/admin/kit-upload?name=' + encodeURIComponent(file.name.replace(/\.[^.]+$/, '')), { method: 'POST', headers: { 'Content-Type': file.type || 'application/octet-stream' }, body: file });
+    if (r.status === 401) return gate();
+    const j = await r.json();
+    if (!r.ok) return alert(j.error || 'Upload failed. Try again.');
+    uploads.unshift(j.upload);
+    const id = editing.id; closePicker(); await save(id, j.upload.id);
+  } finally { btn.disabled = false; btn.textContent = 'Upload your own'; }
+};
+$('#q').oninput = drawPoses;
+$('#close').onclick = closePicker;
+$('#modal').onclick = (e) => { if (e.target === $('#modal')) closePicker(); };
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#modal').hidden) closePicker(); });
+start();
+</script>
+</body>
+</html>

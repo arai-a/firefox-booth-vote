@@ -1,0 +1,53 @@
+{
+  "page.title": "Pick your Firefox favourite",
+  "app.shortName": "Firefox Vote",
+  "fullscreen.enter": "Full screen",
+  "fullscreen.exit": "Exit full screen",
+  "list.separator": ", ",
+
+  "welcome.title": "Vote for your\n*Firefox* *favourite*",
+  "welcome.lede": "Rank your top 3 Firefox features. Watch the results move on the big screen.",
+  "welcome.start": "Let's go",
+
+  "vote.title": "Rank your *top 3* features",
+  "vote.hintFirst": "Tap your favourite first.",
+  "vote.hintMore": "Pick up to 2 more.",
+  "vote.hintReorder": "Drag to change the order.",
+  "vote.hintNoUser": "No worries. We still want to hear from you.",
+  "vote.other": "+ Something else",
+  "vote.otherPlaceholder": "Type your own…",
+  "vote.otherDefault": "Your idea",
+  "vote.slotEmpty": "Tap a feature",
+  "vote.slotAria": "{rank}: {name}. Drag, or use the arrow keys, to change the order.",
+  "vote.removeAria": "Remove {name}",
+  "vote.cast": "Vote",
+  "vote.continue": "Continue",
+  "vote.noUser": "I don't use Firefox :(",
+  "vote.error": "Could not reach the server. Check the wifi?",
+  "rank.1": "1st",
+  "rank.2": "2nd",
+  "rank.3": "3rd",
+
+  "voted.title": "Vote *counted!*",
+  "voted.lede": "Watch the big screen. Got a minute for a few questions?",
+  "voted.yes": "Sure",
+  "voted.no": "No thanks",
+  "peek.title": "Top 5 right now",
+
+  "q.next": "Next",
+  "q.finish": "Finish",
+  "q.skip": "Skip",
+  "q.none": "None of them!",
+
+  "done.title": "Thank *you!*",
+  "done.lede": "You just helped shape Firefox.",
+  "done.again": "Next person",
+
+  "tv.pageTitle": "Booth screen — live vote",
+  "tv.kicker": "UX with us",
+  "tv.title": "*Favourite Firefox* features",
+  "tv.scan": "Scan to *vote*",
+  "tv.votesSoFar": "votes so far",
+  "tv.more": "+{n} more features",
+  "tv.newVote": "New vote: {names}"
+}
