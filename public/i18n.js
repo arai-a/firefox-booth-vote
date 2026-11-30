@@ -9,7 +9,7 @@
 (function () {
   const get = (u) => fetch(u, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const I18N = { lang: 'en', site: { defaultLang: 'en', languages: [] }, dict: {}, base: {} };
+  const I18N = { lang: 'en', site: { defaultLang: 'en', languages: [] }, dict: {}, base: {}, dicts: {}, pinned: false };
 
   I18N.t = (key, vars) => {
     let s = I18N.dict[key] || I18N.base[key] || key;
@@ -35,14 +35,21 @@
     if (short) short.content = I18N.t('app.shortName');
   };
 
+  // Fetch a language's strings (cached). Used by the TV, which shows two languages in turn.
+  I18N.load = async (code) => (I18N.dicts[code] ||= await get(`/locales/${code}.json`));
+  // Switch the active language without reloading, then call I18N.apply() to redraw static text.
+  I18N.use = async (code) => { await I18N.load(code); I18N.lang = code; I18N.dict = I18N.dicts[code]; };
+
   I18N.ready = (async () => {
     I18N.site = Object.assign(I18N.site, await get('/site.json'));
     const codes = [...I18N.site.languages.map((l) => l.code), 'en'];
     let want = new URLSearchParams(location.search).get('lang');
     try { if (want) localStorage.setItem('lang', want); else want = localStorage.getItem('lang'); } catch { /* private mode */ }
     I18N.lang = codes.includes(want) ? want : I18N.site.defaultLang;
-    I18N.base = await get('/locales/en.json');
-    I18N.dict = I18N.lang === 'en' ? I18N.base : await get(`/locales/${I18N.lang}.json`);
+    I18N.pinned = !!new URLSearchParams(location.search).get('lang');   // an explicit ?lang= in the address
+    I18N.base = I18N.dicts.en = await get('/locales/en.json');
+    await I18N.load(I18N.lang);
+    I18N.dict = I18N.dicts[I18N.lang];
     I18N.apply();
   })();
 

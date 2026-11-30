@@ -55,6 +55,9 @@
   .toast { position: fixed; left: 50%; bottom: calc(3 * var(--u)); transform: translate(-50%, calc(20 * var(--u))); white-space: nowrap; background: var(--ink); color: #fff; padding: calc(1.4 * var(--u)) calc(3 * var(--u)); border-radius: 99px; font-weight: 700; font-size: calc(2.6 * var(--u)); transition: transform .5s cubic-bezier(.2,.8,.2,1); z-index: 5; }
   .toast.on { transform: translate(-50%, 0); }
   /* Japanese is wider than the condensed Latin headline: smaller title, and it may wrap to two lines instead of running off the stage */
+  /* language swap: the words fade out, change, and fade back in; bars, logos and Kit stay put */
+  .kicker, .title > span, .join h2, .total span, .label, .more { transition: opacity .45s ease; }
+  body.swapping :is(.kicker, .title > span, .join h2, .total span, .label, .more) { opacity: 0; }
   :lang(ja) .title { font-size: calc(6.4 * var(--u)); white-space: normal; line-height: 1.1; }
   :lang(ja) .name { font-size: calc(3 * var(--u)); }
   :lang(ja) .join h2 { font-size: calc(5 * var(--u)); }
@@ -158,6 +161,24 @@ async function start() {
   document.documentElement.classList.remove('loading');
   $('#title').innerHTML = titleHtml(); build();
   document.fonts.ready.then(() => { build(); });
+
+  // Animate between languages. Default: every language in site.json in turn. Pin one with ?lang=ja, set the pace with ?seconds=10.
+  const codes = I18N.site.languages.map((l) => l.code);
+  const secs = Number(params.get('seconds')) || I18N.site.tvSwapSeconds || 10;
+  if (!I18N.pinned && codes.length > 1) {
+    await Promise.all(codes.map((c) => I18N.load(c)));
+    let at = Math.max(0, codes.indexOf(I18N.lang));
+    setInterval(async () => {
+      document.body.classList.add('swapping');
+      await new Promise((r) => setTimeout(r, 480));          // wait until the old words have faded out
+      at = (at + 1) % codes.length;
+      await I18N.use(codes[at]);
+      I18N.apply(); document.title = t('tv.pageTitle'); syncFs();
+      $('#title').innerHTML = titleHtml();
+      build();                                               // re-measure rows: Japanese and English titles differ in height
+      document.body.classList.remove('swapping');
+    }, secs * 1000);
+  }
   window.addEventListener('resize', () => { build(); render(); });
 
   // Full screen (Fullscreen API). Needs a click or key press, which is why it's a button, with F as a shortcut.

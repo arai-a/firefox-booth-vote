@@ -11,6 +11,8 @@ A live "pick your favourite Firefox feature" game for events. Visitors rank thei
 
 Add `?lang=en` or `?lang=ja` to any page to switch language (it is remembered). The voter page also has a small language switch under the start button.
 
+**The TV (`/tv`) fades between Japanese and English every 10 seconds by default.** Change the pace with `/tv?seconds=15` (or `tvSwapSeconds` in `public/site.json`), or pin one language with `/tv?lang=ja`.
+
 ## Where things live
 
 | To change… | Edit |
