@@ -9,6 +9,7 @@
     "dev": "netlify dev --offline",
     "strings:export": "node scripts/strings.mjs export ja",
     "strings:import": "node scripts/strings.mjs import ja",
-    "strings:check": "node scripts/strings.mjs check ja"
+    "strings:check": "node scripts/strings.mjs check ja",
+    "strings:export:tv": "node scripts/strings.mjs export ja tv"
   }
 }

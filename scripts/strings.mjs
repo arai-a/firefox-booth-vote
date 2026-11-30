@@ -10,6 +10,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const [cmd, lang = "ja", file] = process.argv.slice(2);
+// `export ja tv` writes only the big-screen strings (TV text, feature names, full-screen button) to strings-ja-tv.csv
+const tvOnly = cmd === "export" && file === "tv";
+const TV_KEY = /^(tv\.|feature\.|fullscreen\.|list\.separator)/;
 const localeFile = (l) => path.join(root, "public/locales", `${l}.json`);
 const readJson = (f) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : {});
 
@@ -81,15 +84,16 @@ const vars = (s) => [...String(s).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort(
 const rows = await english();
 if (cmd === "export") {
   const have = readJson(localeFile(lang));
-  const out = [["key", "English", `Translation (${lang})`, "Notes for translator"], ...rows.map((r) => [r.key, r.en, have[r.key] || "", r.note])];
+  const list = tvOnly ? rows.filter((r) => TV_KEY.test(r.key)) : rows;
+  const out = [["key", "English", `Translation (${lang})`, "Notes for translator"], ...list.map((r) => [r.key, r.en, have[r.key] || "", r.note])];
   fs.mkdirSync(path.join(root, "translations"), { recursive: true });
-  const f = path.join(root, "translations", `strings-${lang}.csv`);
+  const f = path.join(root, "translations", `strings-${lang}${tvOnly ? "-tv" : ""}.csv`);
   fs.writeFileSync(f, "﻿" + out.map((r) => r.map(cell).join(",")).join("\r\n") + "\r\n");   // BOM so Excel reads Japanese correctly
-  console.log(`Wrote ${path.relative(root, f)}: ${rows.length} strings, ${out.slice(1).filter((r) => r[2]).length} already translated.`);
+  console.log(`Wrote ${path.relative(root, f)}: ${list.length} strings, ${out.slice(1).filter((r) => r[2]).length} already translated.`);
 } else if (cmd === "import") {
   const f = file || path.join(root, "translations", `strings-${lang}.csv`);
   const known = new Map(rows.map((r) => [r.key, r.en]));
-  const result = {}; let skipped = 0;
+  const result = { ...readJson(localeFile(lang)) }; let skipped = 0;   // merge into what's there, so importing the TV-only sheet never drops other translations
   for (const [key, , tr] of parseCsv(fs.readFileSync(f, "utf8")).slice(1)) {
     if (!known.has(key)) { if (key) { console.warn(`Unknown key ignored: ${key}`); skipped++; } continue; }
     if (tr && tr.trim()) result[key] = key === "list.separator" ? tr : tr.replace(/\r\n/g, "\n").trim();
