@@ -39,7 +39,6 @@
 "done.lede","You just helped shape Firefox.","おかげで Firefox がよりよくなるよ。",""
 "done.again","Next person","次の人に交代","Button that resets the page for the next visitor (used on shared booth tablets)."
 "tv.pageTitle","Booth screen — live vote","ブースの画面 — 投票ライブ","Browser tab title of the big-screen page (staff only see it)."
-"tv.kicker","UX with us","管理者画面","Small label above the TV title (the booth/team tagline)."
 "tv.title","*Favourite Firefox* features","*お気に入りの Firefox の機能*","Big TV title, next to the Firefox logo. Must stay short: the TV is a fixed 16:9 screen. *Asterisks* = purple."
 "tv.scan","Scan to *vote*","スキャンして*投票*","Heading above the QR code. *Asterisks* = purple."
 "tv.votesSoFar","votes so far","今の投票結果","Label under the big vote counter."
