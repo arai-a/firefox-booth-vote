@@ -5,10 +5,12 @@
 "fullscreen.exit","Exit full screen","フルスクリーンモードを終了",""
 "list.separator",", ","、","Goes between names in the “New vote” pop-up on the TV, e.g. “Sidebar, Tab Groups”."
 "welcome.title","Vote for your
-*Firefox* *favourite*","*お気に入りの Firefox の機能*を投票しよう","Big title on the first screen. *Words in asterisks* are shown in purple (keep the asterisks). A line break is allowed where English has one."
+*Firefox* *favourite*","*お気に入りの
+Firefox の機能*を
+投票しよう","Big title on the first screen. *Words in asterisks* are shown in purple (keep the asterisks). A line break is allowed where English has one."
 "welcome.lede","Rank your top 3 Firefox features. Watch the results move on the big screen.","Firefox の機能のトップ 3 を選んで、結果を大画面で見よう。",""
 "welcome.start","Let's go","開始",""
-"vote.title","Rank your *top 3* features","*トップ 3*を選ぼう","Heading above the feature buttons. *Asterisks* = purple."
+"vote.title","Rank your *top 3* features","*トップ 3* を選ぼう","Heading above the feature buttons. *Asterisks* = purple."
 "vote.hintFirst","Tap your favourite first.","まずは、お気に入りの機能をタップ。","Small hint under the heading, before anything is picked."
 "vote.hintMore","Pick up to 2 more.","あと 2 つ選ぼう。","Hint after the 1st pick."
 "vote.hintReorder","Drag to change the order.","ドラッグして順番を変更。","Hint after 2 or more picks."
@@ -41,7 +43,7 @@
 "tv.pageTitle","Booth screen — live vote","ブースの画面 — 投票ライブ","Browser tab title of the big-screen page (staff only see it)."
 "tv.title","*Favourite Firefox* features","*お気に入りの Firefox の機能*","Big TV title, next to the Firefox logo. Must stay short: the TV is a fixed 16:9 screen. *Asterisks* = purple."
 "tv.scan","Scan to *vote*","スキャンして*投票*","Heading above the QR code. *Asterisks* = purple."
-"tv.votesSoFar","votes so far","今の投票結果","Label under the big vote counter."
+"tv.votesSoFar","votes so far","件の投票","Label under the big vote counter."
 "tv.more","+{n} more features","他 {n} 個の機能","Under the chart when there are more features than rows. {n} = a number."
 "tv.newVote","New vote: {names}","新しい投票: {names}","Pop-up when a vote arrives. {names} = up to 3 feature names."
 "feature.homepage","Homepage & Widgets","ホームページとウィジェット","Feature name on a button and on the TV chart. Short (buttons are small). Use the official Firefox Japan term if there is one."

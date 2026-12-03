@@ -5,7 +5,7 @@
 "tv.pageTitle","Booth screen — live vote","ブースの画面 — 投票ライブ","Browser tab title of the big-screen page (staff only see it)."
 "tv.title","*Favourite Firefox* features","*お気に入りの Firefox の機能*","Big TV title, next to the Firefox logo. Must stay short: the TV is a fixed 16:9 screen. *Asterisks* = purple."
 "tv.scan","Scan to *vote*","スキャンして*投票*","Heading above the QR code. *Asterisks* = purple."
-"tv.votesSoFar","votes so far","今の投票結果","Label under the big vote counter."
+"tv.votesSoFar","votes so far","件の投票","Label under the big vote counter."
 "tv.more","+{n} more features","他 {n} 個の機能","Under the chart when there are more features than rows. {n} = a number."
 "tv.newVote","New vote: {names}","新しい投票: {names}","Pop-up when a vote arrives. {names} = up to 3 feature names."
 "feature.homepage","Homepage & Widgets","ホームページとウィジェット","Feature name on a button and on the TV chart. Short (buttons are small). Use the official Firefox Japan term if there is one."
